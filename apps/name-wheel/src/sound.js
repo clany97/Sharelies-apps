@@ -1,6 +1,9 @@
 let ctx;
 const audio = () => (ctx ??= new AudioContext());
 
+/** Unlock audio from the tap itself, which iOS and embedded frames insist on. */
+export const wake = () => { try { audio().resume(); } catch { /* no sound, no problem */ } };
+
 function blip(freq, length, gain, type = "square", at = 0) {
   const c = audio();
   const t = c.currentTime + at;

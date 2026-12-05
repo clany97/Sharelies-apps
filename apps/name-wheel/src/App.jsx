@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@sharelies/ui/components/button";
 import { Wheel } from "./Wheel";
-import { tick, cheer } from "./sound";
+import { tick, cheer, wake } from "./sound";
 
 const DEFAULTS = [
   "Maddy comes out with corky and Lachie",
@@ -20,7 +20,7 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 const easeOut = (t) => 1 - Math.pow(1 - t, 4);
 
 export function App() {
-  const [text, setText] = useState(() => localStorage.getItem(KEY) ?? DEFAULTS.join("\n"));
+  const [text, setText] = useState(() => { try { return localStorage.getItem(KEY) ?? DEFAULTS.join("\n"); } catch { return DEFAULTS.join("\n"); } });
   const [tab, setTab] = useState("entries");
   const [results, setResults] = useState([]);
   const [winner, setWinner] = useState(null);
@@ -29,10 +29,11 @@ export function App() {
   const wheelRef = useRef(null);
 
   const entries = text.split("\n").map((s) => s.trim()).filter(Boolean);
-  useEffect(() => localStorage.setItem(KEY, text), [text]);
+  useEffect(() => { try { localStorage.setItem(KEY, text); } catch { /* private mode: fine */ } }, [text]);
 
   function spin() {
     if (spinning || entries.length < 2) return;
+    wake();
     const n = entries.length;
     const seg = 360 / n;
     const fav = entries.findIndex(isFavourite);
