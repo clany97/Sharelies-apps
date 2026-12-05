@@ -1,0 +1,179 @@
+/*
+ * Name Wheel design system: a classroom name-picker wheel at night.
+ * Pastel slices, a fat white hub, a little blue pointer, a dark panel underneath.
+ */
+@import "tailwindcss";
+@import "@sharelies/ui/base.css";
+@source "./";
+
+:root {
+  --bar: #1f1f1f;
+  --panel: #1c1c1c;
+  --ink: #f2f2f2;
+  --dim: #b9b9b9;
+  --tool: #3b3f7a;
+  --tool-hi: #4a4f96;
+  --pointer: #4aa6e8;
+  --wheel-font: "Quicksand", var(--font-sans);
+  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --background: #161616;
+  --foreground: var(--ink);
+  --ring: var(--pointer);
+  color-scheme: dark;
+}
+
+html, body { overscroll-behavior: none; }
+
+.page { min-height: 100dvh; display: flex; flex-direction: column; overflow-x: clip; } /* the spinning square svg pokes out at its corners */
+
+/* ── Top bar ─────────────────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: max(0.7rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.7rem max(1rem, env(safe-area-inset-left));
+  background: var(--bar);
+  box-shadow: 0 4px 12px #0008;
+}
+.topbar h1 { font-size: 1.6rem; font-weight: 500; letter-spacing: 0.01em; }
+.logo {
+  width: 2.6rem; height: 2.6rem; border-radius: 0.6rem; flex: none;
+  background:
+    radial-gradient(circle, #fff 0 18%, transparent 19%),
+    conic-gradient(#f5d76e 0 45deg, #8fe1a8 0 90deg, #6fb9ea 0 135deg, #c497dd 0 180deg,
+      #f5d76e 0 225deg, #8fe1a8 0 270deg, #6fb9ea 0 315deg, #c497dd 0);
+  box-shadow: inset 0 0 0 2px #ffffff22;
+}
+.back {
+  margin-left: auto; width: 44px; height: 44px;
+  display: grid; place-content: center; gap: 5px;
+}
+.back span { display: block; width: 24px; height: 3px; border-radius: 2px; background: var(--ink); }
+
+/* ── Stage ───────────────────────────────────────────────── */
+.stage {
+  flex: 1;
+  display: grid; justify-items: center; align-content: start; gap: 2rem;
+  padding: 2rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background:
+    radial-gradient(70% 50% at 15% 30%, #23384a 0, transparent 70%),
+    radial-gradient(70% 60% at 90% 20%, #3a2a48 0, transparent 70%),
+    #1a1a22;
+}
+@media (min-width: 900px) {
+  .stage { grid-template-columns: minmax(0, 1fr) 26rem; align-items: center; align-content: center; padding-inline: 3rem; }
+}
+
+/* ── The wheel ───────────────────────────────────────────── */
+.wheel-wrap {
+  position: relative;
+  width: min(92vw, 34rem, 62dvh); aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wheel-wrap:disabled { cursor: default; }
+.wheel {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 10px #0009);
+  will-change: transform;
+}
+.wheel text { font-family: var(--wheel-font); font-weight: 500; fill: #1a1a1a; }
+.hub {
+  position: absolute; inset: 40%;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 3px #ffffff55, 0 2px 8px #0005;
+}
+.pointer { /* the little blue arrowhead on the rim, pointing in */
+  position: absolute; right: -4.5%; top: 50%;
+  width: 9%; aspect-ratio: 1.1;
+  translate: 0 -50%;
+  background: linear-gradient(160deg, #8ed0ff, var(--pointer) 55%, #2a78b8);
+  clip-path: polygon(0 50%, 100% 0, 78% 50%, 100% 100%);
+  filter: drop-shadow(-1px 2px 2px #0007);
+}
+.cta {
+  position: absolute; left: 50%; top: 22%;
+  translate: -50% 0; rotate: -12deg;
+  font-family: var(--wheel-font); font-weight: 700;
+  font-size: clamp(1.6rem, 7vw, 2.6rem); white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 2px 10px #000c, 0 0 2px #000;
+  pointer-events: none;
+  animation: bob 2.4s ease-in-out infinite;
+}
+@keyframes bob { 50% { translate: -50% -6px; } }
+
+/* ── Entries / results panel ─────────────────────────────── */
+.panel {
+  width: min(100%, 34rem);
+  background: var(--panel);
+  border: 1px solid #2c2c2c;
+  border-radius: 0.4rem;
+  box-shadow: 0 6px 20px #0007;
+}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #2c2c2c; }
+.tabs button {
+  min-height: 3.5rem; font-size: 1.15rem; font-weight: 500; color: var(--dim);
+  border-bottom: 3px solid transparent;
+}
+.tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink); }
+.count {
+  display: inline-block; min-width: 1.6em; margin-left: 0.3em; padding: 0 0.45em;
+  border-radius: 1em; background: #555; color: #eee; font-size: 0.9em;
+}
+.panel-body { padding: 1.25rem; display: grid; gap: 1rem; }
+.tools { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.tool {
+  min-height: 44px; padding-inline: 1rem;
+  background: var(--tool); color: #fff; font-size: 1rem; border-radius: 0.25rem;
+}
+.tool:hover { background: var(--tool-hi); }
+.tool svg { width: 1.2rem; height: 1.2rem; }
+.entries {
+  min-height: 15rem; resize: vertical;
+  padding: 0.8rem 1rem;
+  background: transparent; color: var(--ink);
+  border: 1px solid #555; border-radius: 0.3rem;
+  font-size: 1.1rem; line-height: 1.75;
+}
+.entries:focus { outline: 2px solid var(--pointer); outline-offset: -1px; }
+.results { list-style: decimal inside; font-size: 1.1rem; line-height: 1.9; }
+.results li:first-child { font-weight: 700; }
+.empty { color: var(--dim); padding: 2rem 0; text-align: center; }
+
+/* ── Winner ──────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center; padding: 1.25rem;
+  background: #000a;
+  animation: fade 0.2s ease-out;
+}
+.dialog {
+  width: min(100%, 30rem);
+  background: #262626; border-radius: 0.4rem; overflow: hidden;
+  box-shadow: 0 20px 50px #000;
+  animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.dialog-head { background: #3a8f5c; color: #fff; padding: 1rem 1.25rem; font-size: 1.25rem; font-weight: 500; }
+.dialog-name {
+  padding: 2rem 1.25rem; text-align: center;
+  font-family: var(--wheel-font); font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.4rem); line-height: 1.2;
+}
+.dialog-actions { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 0 1rem 1rem; }
+.ghost { min-height: 44px; font-size: 1rem; color: var(--ink); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; scale: 0.7; } }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.confetti i {
+  position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translate(var(--drift), 105dvh) rotate(var(--spin)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta, .dialog, .overlay { animation: none; }
+  .confetti { display: none; }
+}

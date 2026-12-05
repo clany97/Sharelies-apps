@@ -1,0 +1,9 @@
+{
+  "slug": "name-wheel",
+  "name": "Name Wheel",
+  "description": "Spin a wheel of names and let fate decide.",
+  "emoji": "🎡",
+  "status": "beta",
+  "version": "0.1.0",
+  "owner": "Lachie"
+}
